@@ -3,7 +3,7 @@
 
 from ingredients import INGREDIENTS, combine_items
 
-
+#get_recipe_details(recipe, pantry) (US4)
 def get_recipe_details(recipe, pantry):
     # Return recipe ingredients together with how much is available in the pantry
     # Checks each merged ingredient against pantry items with the same name and unit
@@ -29,7 +29,7 @@ def get_recipe_details(recipe, pantry):
 
     return details
 
-
+#scale_recipe(recipe, new_portions) (US5)
 def scale_recipe(recipe, new_portions):
     # Scale ingredient quantities proportionally to new_portions
     # Returns a new scaled recipe dictionary without changing the original recipe
@@ -63,7 +63,7 @@ def scale_recipe(recipe, new_portions):
     }
     return scaled_recipe
 
-
+#classify_recipe(recipe) (US12)
 def classify_recipe(recipe):
     # Check if a recipe is Vegan, Vegetarian, or Neither
     # Looks up every ingredient in the predefined INGREDIENTS dataset
@@ -89,20 +89,3 @@ def classify_recipe(recipe):
         return "Vegetarian"
     else:
         return "Neither vegetarian nor vegan"
-
-
-if __name__ == "__main__":
-    # Quick manual check when running this file directly
-    sample_recipe = {
-        "name": "Tomato Soup",
-        "portions": 2,
-        "ingredients": [
-            {"name": "Tomato", "quantity": 300, "unit": "g"},
-            {"name": "Butter", "quantity": 25, "unit": "g"},
-        ],
-    }
-    sample_pantry = [{"name": "Tomato", "quantity": 150, "unit": "g"}]
-
-    print("Details:", get_recipe_details(sample_recipe, sample_pantry))
-    print("Scaled to 3 portions:", scale_recipe(sample_recipe, 3))
-    print("Dietary status:", classify_recipe(sample_recipe))
