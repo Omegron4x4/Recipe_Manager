@@ -2,12 +2,22 @@
 from recipe_details import classify_recipe, get_recipe_details, scale_recipe
 from storage import empty_data, load_data, save_data
 
+#Karolina main
+from recipes import add_recipe
+
+def add_recipe_menu(data):
+    name = input("Recipe name: ").strip()
+    if not name:
+        print("Error: Recipe name cannot be empty.")
+        return
+
 # Menu option constants
 VIEW_DETAILS = "3"
 SCALE_RECIPE = "4"
 SAVE_LOAD = "9"
 
-
+#Karolina main
+def add_recipe_menu
 
 
 #sebastian main
