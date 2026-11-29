@@ -110,7 +110,7 @@ def add_recipe(recipes, name, portions, ingredient_list):
   if portions <=0:
     return None
   #len checks whether the ingredient list is empty so the funtion can stop before saving a recipe without ingredients.
-    if len(ingredients_list) == 0:
+  if len(ingredient_list) == 0:
     return None
     
   recipe = {
@@ -130,18 +130,17 @@ def list_recipes(recipes):
     copied_recipes.append(recipe)
   return copied_recipes
 
+#Userstory 3
 def search_recipes(recipes, query):
   #Return recipes whose name contains the search query (case-insensitive)
   #Return an empty list if the search text is blank.
   cleaned_query = query.strip().lower()
   matches = []
+  if cleaned_query == "":
+    return matches
 
-if cleaned_query == "":
+  for recipe in recipes:
+    recipe_name = recipe["name"].lower()
+    if cleaned_query in recipe_name:
+      matches.append(recipe)
   return matches
-
-for recipe in recipes:
-  recipe_name = recipe["name"].lower()
-  if cleaned_query in recipe_name:
-    matches.append(recipe)
-
-return matches
