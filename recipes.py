@@ -55,7 +55,7 @@ def get_default_recipes():
              {"name": "Tomato", "quantity": 300, "unit": "g"},
              {"name": "Mozzarella", "quantity": 200, "unit": "g"},
              {"name": "Olive oil", "quantity": 20, "unit": "ml"},
-             {"name": "Balsamic vinegar", "quantity": 15, "unit": "ml"}
+             {"name": "Balsamic vinegar", "quantity": 15, "unit": "ml"},
              {"name": "Basil", "quantity": 10, "unit": "g"},],},
 
           {"name": "Mushroom Risotto",
@@ -82,7 +82,7 @@ def get_default_recipes():
           {"name": "Spaghetti Bolognese",
            "portions": 4,
            "ingredients": [
-             {"name": "Spaghetti", " quantity": 400, "unit": "g"},
+             {"name": "Spaghetti", "quantity": 400, "unit": "g"},
              {"name": "Minced beef", "quantity": 400, "unit": "g"},
              {"name": "Tomato sauce", "quantity": 400, "unit": "ml"},
              {"name": "Onion", "quantity": 100, "unit": "g"},
