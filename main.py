@@ -12,6 +12,8 @@ def add_recipe_menu(data):
         return
 
 # Menu option constants
+ADD_RECIPE = "1"
+SEARCH_RECIPES = "2"
 VIEW_DETAILS = "3"
 SCALE_RECIPE = "4"
 SAVE_LOAD = "9"
