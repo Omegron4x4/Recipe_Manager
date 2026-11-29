@@ -99,13 +99,14 @@ As a user, I want to search for saved recipes by full or partial name regardless
 **Responsible:** Sebastian
 
 **User story:**  
-As a user, I want to view a recipe's ingredients, quantities, units, portion yield, and pantry availability status, so that I know which items are already at home and what is missing.
+As a user, I want to view a recipe's ingredients, quantities, units, portion yield, and available pantry quantities, so that I know which items are already at home and how much is in stock.
 
 **Acceptance criteria:**
 
-- Given a valid recipe selection, when details are viewed, the output shows the recipe name, portion yield, and each ingredient with its required quantity and unit.
-- Comparing each ingredient (matching name and unit) against pantry stock clearly marks items as "Available" (pantry ≥ required), "Partially available" (0 < pantry < required, showing available quantity), or "Missing", and handles invalid selections or empty lists without a traceback.
+- Given a valid recipe selection, when details are viewed, the output shows the recipe name, portion yield, and each merged ingredient with its required quantity and unit.
+- Comparing each ingredient (matching name and unit) against pantry stock displays the available pantry quantity alongside each item (`In pantry: <available> <unit>`), defaulting to `0` if not in stock, and handles invalid selections or empty lists without a traceback.
 
+  
 ### US5 — Scale Recipe
 
 **Responsible:** Sebastian
@@ -115,9 +116,9 @@ As a user, I want to enter a target number of portions so that all ingredient qu
 
 **Acceptance criteria:**
 
-- Using new_quantity = old_quantity * (new_portions / old_portions) without automatic unit conversion (e.g., 2 portions with 150 g Sugar scaled to 5 portions gives 375.00 g Sugar).
-- All scaled quantities are rounded consistently to 2 decimal places ( round(value, 2) ) without mutating the saved recipe unless explicitly saved.
-- Given 0, a negative number (-2), a decimal (1.5), or non-numeric text ("abc"), an error message is shown and the user is re-prompted without a traceback.
+- Using `new_quantity = old_quantity * (new_portions / old_portions)` without automatic unit conversion (e.g., 2 portions with 300 g Tomato scaled to 3 portions gives 450 g Tomato).
+- All scaled quantities are rounded consistently to whole numbers (`int(round(value))`) without mutating the saved recipe (items that round to `0` are omitted).
+- Given `0`, a negative number (`-2`), a decimal (`1.5`), or non-numeric text (`"abc"`), an error message is shown and the user is re-prompted without a traceback.
 
 ### US6 — Create Shopping List
 
@@ -200,12 +201,12 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 **Responsible:** Sebastian
 
 **User story:**  
-As a user, I want to see whether a recipe is Vegan, Vegetarian, or Neither based on the predefined ingredient dataset, so that I can filter dishes according to dietary restrictions..
+As a user, I want to see whether a recipe is Vegan, Vegetarian, or Neither based on the predefined ingredient dataset, so that I can filter dishes according to dietary restrictions.
 
 **Acceptance criteria:**
 
-- All Vegan = Yes → "Vegan"; all Vegetarian = Yes with at least one "Vegetarian (not vegan)"; any known Vegan = No → Vegetarian = No → "Neither vegetarian nor vegan".
-- Any ingredient missing from the dataset prints a warning ( Warning: Unknown ingredient '<name>' ) and marks the status as "Unknown / Incomplete" without crashing.
+- All `vegan = True` → `"Vegan"`; all `vegetarian = True` with at least one `vegan = False` → `"Vegetarian"`; any ingredient with `vegetarian = False` → `"Neither vegetarian nor vegan"`.
+- Any ingredient missing from the predefined dataset returns `"Unknown (missing dietary data for <name>)"` without crashing.
 
 
 ### US13 — Manage Pantry
@@ -250,9 +251,8 @@ As a user, I want to find recipes I can cook using my pantry stock so that I can
 - Entries with different units (such as g and kg) stay separate and are never summed across incompatible units.
 
 ### Scaling Formula
-
 ```python
-Scaling Formula: new_quantity = old_quantity * (new_portions / old_portions) with consistent 2-decimal rounding (round(value, 2)) and validation rejecting portions ≤ 0 or non-numeric inputs.
+Scaling Formula: new_quantity = int(round(old_quantity * (new_portions / old_portions))) with whole-number rounding and validation rejecting portions ≤ 0, decimals, or non-numeric inputs.
 ```
 
 ## Responsibilities
