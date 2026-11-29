@@ -30,3 +30,45 @@ def show_details(recipe, pantry):
     # Check Vegan / Vegetarian / Neither status
     diet_status = classify_recipe(recipe)
     print(f"Diet: {diet_status}")
+
+
+
+
+#sebastian main
+def view_details_menu(data):
+    # View recipe details, then offer to add to a shopping list or scale it (US4, US5)
+    # After scaling, asks whether to add the scaled recipe to a shopping list
+    recipe = choose_recipe(data["recipes"])
+    if recipe is None:
+        return
+
+    show_details(recipe, data["pantry"])
+
+    # Ask if the user wants to add the unscaled recipe to a shopping list
+    add_choice = ask_yes_no("Do you want to add this recipe to a shopping list?")
+    if add_choice is None:
+        return
+    if add_choice:
+        add_single_recipe_to_shopping_flow(data, recipe)
+
+    # Ask if the user wants to scale this recipe
+    scale_choice = ask_yes_no("Do you want to scale this recipe?")
+    if scale_choice is None or not scale_choice:
+        return
+
+    new_portions = get_positive_int("New number of portions (911 = main menu): ")
+    if new_portions is None:
+        return
+
+    scaled = scale_recipe(recipe, new_portions)
+    if scaled is None:
+        return
+
+    show_details(scaled, data["pantry"])
+
+    # After scaling, ask if the user wants to add the scaled recipe to a shopping list
+    add_scaled_choice = ask_yes_no("Do you want to add this scaled recipe to a shopping list?")
+    if add_scaled_choice is None:
+        return
+    if add_scaled_choice:
+        add_single_recipe_to_shopping_flow(data, scaled)
