@@ -72,3 +72,29 @@ def view_details_menu(data):
         return
     if add_scaled_choice:
         add_single_recipe_to_shopping_flow(data, scaled)
+
+
+
+#sebastian main
+def scale_recipe_menu(data):
+    # Scale a chosen recipe to a new portion count and ask to add to a shopping list (US5)
+    recipe = choose_recipe(data["recipes"])
+    if recipe is None:
+        return
+
+    new_portions = get_positive_int("New number of portions (911 = main menu): ")
+    if new_portions is None:
+        return
+
+    scaled = scale_recipe(recipe, new_portions)
+    if scaled is None:
+        return
+
+    show_details(scaled, data["pantry"])
+
+    # After scaling, ask if the user wants to add the scaled recipe to a shopping list
+    add_choice = ask_yes_no("Do you want to add this scaled recipe to a shopping list?")
+    if add_choice is None:
+        return
+    if add_choice:
+        add_single_recipe_to_shopping_flow(data, scaled)
