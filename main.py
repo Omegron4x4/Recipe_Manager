@@ -4,7 +4,6 @@ from storage import empty_data, load_data, save_data
 
 #Karolina main
 from recipes import add_recipe
-
 def add_recipe_menu(data):
     name = input("Recipe name: ").strip()
     if not name:
