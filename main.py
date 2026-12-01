@@ -4,6 +4,7 @@ from storage import empty_data, load_data, save_data
 
 #Karolina main
 from recipes import add_recipe
+print("(Type 911 at any prompt to return to the main menu)")
 def add_recipe_menu(data):
     name = input("Recipe name: ").strip()
     if not name:
