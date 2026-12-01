@@ -11,7 +11,14 @@ ADD_RECIPE = "1"
 SEARCH_RECIPES = "2"
 VIEW_DETAILS = "3"
 SCALE_RECIPE = "4"
+CREATE_SHOPPING = "5"
+EDIT_SHOPPING = "6"
+MANAGE_PANTRY = "7"
+FIND_COOKABLE = "8"
 SAVE_LOAD = "9"
+EXIT_APP = "0"
+
+#Escape Code: typing "911" at any prompt returns None up the call chain
 BACK_TO_MAIN = "911"
 
 #Karolina main
