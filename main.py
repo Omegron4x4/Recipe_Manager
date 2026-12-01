@@ -4,7 +4,7 @@ from storage import empty_data, load_data, save_data
 
 #Karolina main
 from recipes import add_recipe
-from ingredients import INGREDIENTS
+from ingredients import INGREDIENTS, UNITS
 
 # Menu option constants
 ADD_RECIPE = "1"
@@ -29,15 +29,42 @@ def add_recipe_menu(data):
     if not name:
         print("Error: Recipe name cannot be empty.")
         return
+        
     portions = get_positive_int("Portions: ")
     if portions is None:
         return
+        
     items = []
     print("Available ingredients:")
     for ingredient in INGREDIENTS:
         print(ingredient)
+        
+    while True:
+        ingredient_name = input("Ingredient (911 = main menu): ").strip()
+        if ingredient_name == BACK_TO_MAIN:
+            return
+        ingredient_name = ingredient_name.capitalize()
+        if ingredient_name in INGREDIENTS:
+            break
+        print("Error: Choose an ingredient from the list.")
+        
+    while True:
+        unit = input("Unit (911 = main menu): ").strip().lower()
+        if unit == BACK_TO_MAIN:
+            return
+        if unit in UNITS:
+            break
+        print("Error: Choose a valid unit.")
 
+    quantity = get_positive_int("Quantity (911 = main menu): ")
+    if quantity is None:
+        return
 
+    items.append({
+        "name": ingredient_name,
+        "quantity": quantity,
+        "unit": unit
+    })
 
 #Karolina main
 def get_positive_int(prompt):
