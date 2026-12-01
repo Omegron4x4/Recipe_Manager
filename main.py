@@ -20,10 +20,6 @@ VIEW_DETAILS = "3"
 SCALE_RECIPE = "4"
 SAVE_LOAD = "9"
 
-#Karolina main
-def add_recipe_menu
-
-
 #sebastian main
 def show_details(recipe, pantry):
     # Display ingredients, pantry availability, dietary status, and calories (US4, US10, US12)
