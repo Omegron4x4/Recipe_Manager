@@ -4,14 +4,7 @@ from storage import empty_data, load_data, save_data
 
 #Karolina main
 from recipes import add_recipe
-def add_recipe_menu(data):
-    name = input("Recipe name: ").strip()
-    if not name:
-        print("Error: Recipe name cannot be empty.")
-        return
-    portions = get_positive_int("Portions: ")
-    if portions is None:
-        return
+from ingredients import INGREDIENTS
 
 # Menu option constants
 ADD_RECIPE = "1"
@@ -19,6 +12,39 @@ SEARCH_RECIPES = "2"
 VIEW_DETAILS = "3"
 SCALE_RECIPE = "4"
 SAVE_LOAD = "9"
+BACK_TO_MAIN = "911"
+
+#Karolina main
+def add_recipe_menu(data):
+    name = input("Recipe name: ").strip()
+    if name == BACK_TO_MAIN:
+        return
+    if not name:
+        print("Error: Recipe name cannot be empty.")
+        return
+    portions = get_positive_int("Portions: ")
+    if portions is None:
+        return
+    items = []
+    print("Available ingredients:")
+    for ingredient in INGREDIENTS:
+        print(ingredient)
+
+
+
+#Karolina main
+def get_positive_int(prompt):
+    while True:
+        raw = input(prompt).strip()
+        if raw == BACK_TO_MAIN:
+            return None
+        try:
+            value = int(raw)
+            if value > 0:
+                return value
+            print("Error: Number must be greater than 0.")
+        except ValueError:
+            print("Error: Please enter a valid whole number.")
 
 #sebastian main
 def show_details(recipe, pantry):
