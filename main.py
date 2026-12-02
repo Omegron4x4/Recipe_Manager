@@ -397,6 +397,9 @@ def add_single_recipe_to_shopping_flow(data, recipe_to_add):
         else:
             print("Error: Select 1, 2, or 911 to return to main menu.")
 
+def create_shopping_menu
+
+def edit_shopping_menu
 
 #save and load
 
