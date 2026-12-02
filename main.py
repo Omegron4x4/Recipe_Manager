@@ -19,6 +19,10 @@ from shopping import (
     update_shopping_item
 )
 
+#Kenan main 
+from pantry import add_pantry_item, find_cookable_recipes, remove_pantry_item
+from nutrition import calculate_calories
+
 # Menu option constants
 ADD_RECIPE = "1"
 SEARCH_RECIPES = "2"
@@ -243,6 +247,14 @@ def show_details(recipe, pantry):
     print(f"Diet: {diet_status}")
 
 
+    #Kenan main 
+    # Calculate total and per-portion calories
+    calories = calculate_calories(recipe)
+    if calories is None:
+        print("Calories unavailable: dataset has no calorie value for one or more ingredient units.")
+    else:
+        per_portion = calories / recipe["portions"]
+        print(f"Calories: {calories:.2f} kcal total, {per_portion:.2f} kcal per portion")
 
 
 #sebastian main
@@ -401,6 +413,65 @@ def create_shopping_menu
 
 def edit_shopping_menu
 
+
+#Kenan main 
+def pantry_menu(data):
+    # View, add, or remove items in the pantry
+    # Prevents removing more quantity than what is currently in stock
+    pantry = data["pantry"]
+    print("\n--- Current Pantry Stock ---")
+    show_items(pantry, "The pantry is empty.")
+    print("1. Add stock   2. Remove stock   911. Main menu")
+    action = input("Choice: ").strip()
+
+    if action == BACK_TO_MAIN:
+        return
+    elif action == "1":
+        new_item = prompt_for_ingredient_item()
+        if new_item is None:
+            return
+        add_pantry_item(pantry, new_item["name"], new_item["quantity"], new_item["unit"])
+        save_data(data)
+        print("Pantry updated and saved.")
+    elif action == "2":
+        if len(pantry) == 0:
+            print("The pantry is empty.")
+            return
+        item_index = choose_from_list(len(pantry), "Item number to remove from (911 = main menu): ")
+        if item_index is None:
+            return
+        target = pantry[item_index]
+        qty_to_remove = get_positive_int("Quantity to remove (911 = main menu): ")
+        if qty_to_remove is None:
+            return
+        if remove_pantry_item(pantry, target["name"], qty_to_remove, target["unit"]):
+            save_data(data)
+            print("Pantry updated and saved.")
+        else:
+            print("Error: Not enough stock in the pantry.")
+    else:
+        print("Error: Select a valid option.")
+
+
+#Kenan main 
+def find_cookable_menu(data):
+    # Find recipes that can be cooked using current pantry stock
+    # Checks scaled ingredient quantities against available pantry items
+    if len(data["recipes"]) == 0:
+        print("No saved recipes available.")
+        return
+
+    desired_portions = get_positive_int("How many portions do you need? (911 = main menu): ")
+    if desired_portions is None:
+        return
+
+    cookable = find_cookable_recipes(data["recipes"], data["pantry"], desired_portions)
+    show_recipes(
+        cookable,
+        f"No recipes can be cooked for {desired_portions} portions with the current pantry stock.",
+    )
+
+
 #save and load
 
 def storage_menu(data):
@@ -428,3 +499,68 @@ def storage_menu(data):
                 print("Data loaded successfully.")
     else:
         print("Error: Select a valid option.")
+
+#Shared main menu
+def display_main_menu():
+    # Display all available menu options
+    print("\n=== Recipe Manager — Group G ===")
+    print("(Enter 911 at any prompt to return to the main menu)")
+    print("1. Add recipe")
+    print("2. Search recipes")
+    print("3. View recipe details")
+    print("4. Scale recipe")
+    print("5. Create shopping list")
+    print("6. View / edit shopping lists")
+    print("7. Manage pantry")
+    print("8. Find recipes I can cook")
+    print("9. Save / load data")
+    print("0. Exit")
+    
+#Shared main program
+def main():
+    # Load saved data when starting the program
+    data = load_data()
+    if data is None:
+        print("Starting with an empty session because saved data could not be loaded.")
+        data = empty_data()
+
+    while True:
+        display_main_menu()
+        choice = input("Choice: ").strip()
+
+        if choice == EXIT_APP:
+            save_choice = ask_yes_no("Save all data before exiting?")
+            if save_choice is None:
+                continue
+            if save_choice:
+                save_data(data)
+                print("Data saved.")
+            print("Goodbye!")
+            break
+        elif choice == BACK_TO_MAIN:
+            print("Already at the main menu.")
+        elif choice == ADD_RECIPE:
+            add_recipe_menu(data)
+        elif choice == SEARCH_RECIPES:
+            search_recipes_menu(data)
+        elif choice == VIEW_DETAILS:
+            view_details_menu(data)
+        elif choice == SCALE_RECIPE:
+            scale_recipe_menu(data)
+        elif choice == CREATE_SHOPPING:
+            create_shopping_menu(data)
+        elif choice == EDIT_SHOPPING:
+            edit_shopping_menu(data)
+        # Kenan main (US13, US14)
+        elif choice == MANAGE_PANTRY:
+            pantry_menu(data)
+        elif choice == FIND_COOKABLE:
+            find_cookable_menu(data)
+        elif choice == SAVE_LOAD:
+            storage_menu(data)
+        else:
+            print("Error: Select a valid option from the menu (0-9).")
+
+
+if __name__ == "__main__":
+    main()
