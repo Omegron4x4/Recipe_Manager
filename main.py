@@ -91,6 +91,25 @@ def get_positive_int(prompt):
         except ValueError:
             print("Error: Please enter a valid whole number.")
 
+def show_recipes(recipes, empty_message="No saved recipes."):
+    if len(recipes) == 0:
+        print(empty_message)
+        return
+
+    number = 1
+    for recipe in recipes:
+        print(f"{number}. {recipe['name']} ({recipe['portions']} portions)")
+        number = number + 1
+
+def choose_from_list(max_count, prompt):
+    while True:
+        number = get_positive_int(prompt)
+        if number is None:
+            return None
+        if number <= max_count:
+            return number - 1
+        print(f"Error: Choose a number from 1 to {max_count}.")
+
 #sebastian main
 def show_details(recipe, pantry):
     # Display ingredients, pantry availability, dietary status, and calories (US4, US10, US12)
