@@ -328,6 +328,76 @@ def get_unique_shopping_list_name(shopping_lists):
         else:
             return list_name
 
+def add_single_recipe_to_shopping_flow(data, recipe_to_add):
+    # lets user add a recipe to an existing shopping list or make a new list
+    lists = data["shopping_lists"]
+
+    while True:
+        print("\n--- Add Recipe to Shopping List ---")
+        print("1. Add to an existing shopping list")
+        print("2. Create a new shopping list")
+        print("911. Return to main menu")
+        choice = input("Choice: ").strip()
+
+        if choice == BACK_TO_MAIN:
+            return
+        elif choice == "1":
+            #no list found
+            if len(lists) == 0:
+                print("No existing shopping lists found. Please create a new list.")
+                continue
+            #loops thorugh available lists and prints them
+            number = 1
+            for current_list in lists:
+                print(f"{number}. {current_list['name']}")
+                number = number + 1
+
+            list_index = choose_from_list(len(lists), "Shopping list number (911 = main menu): ")
+            if list_index is None:
+                return
+
+            target_list = lists[list_index]
+            add_recipe_to_shopping_list(target_list, recipe_to_add)
+            save_data(data)
+            print(f"Added '{recipe_to_add['name']}' to '{target_list['name']}'.")
+            return
+        elif choice == "2":
+            list_name = get_unique_shopping_list_name(lists)
+            if list_name is None:
+                return
+
+            # put the single recipe in a list because create_shopping_list expects a list of recipes
+            recipe_list = [recipe_to_add]
+            shopping_list = create_shopping_list(recipe_list, list_name)
+
+            # ask if pantry stock should be deducted before saving
+            proposed_pantry = data["pantry"]
+            deduct_choice = ask_yes_no("Deduct available pantry stock from this shopping list?")
+            if deduct_choice is None:
+                return
+            if deduct_choice == True:
+                # deduct_pantry returns two lists: remaining items to buy and updated pantry stock
+                remaining_items, proposed_pantry = deduct_pantry(shopping_list["items"], data["pantry"])
+                shopping_list["items"] = remaining_items
+
+            print(f"\n--- Preview: {shopping_list['name']} ---")
+            show_items(shopping_list["items"], "Nothing to buy (all covered by pantry).")
+
+            save_choice = ask_yes_no("Save this shopping list?")
+            if save_choice is None:
+                return
+            if save_choice == True:
+                data["pantry"] = proposed_pantry
+                data["shopping_lists"].append(shopping_list)
+                save_data(data)
+                print("Shopping list saved.")
+            else:
+                print("Shopping list cancelled.")
+            return
+        else:
+            print("Error: Select 1, 2, or 911 to return to main menu.")
+
+
 #save and load
 
 def storage_menu(data):
