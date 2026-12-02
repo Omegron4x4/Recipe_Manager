@@ -315,6 +315,19 @@ def scale_recipe_menu(data):
 #sebastian main US story 11 teamwork
 
 
+# NIELS: Shopping list menus & flows (US6, US8, US9)
+
+def get_unique_shopping_list_name(shopping_lists):
+    # makes sure that shopping list name is not already taken
+    while True:
+        list_name = get_non_empty_text("Shopping list name (911 = main menu): ")
+        if list_name is None:
+            return None
+        if is_shopping_list_name_taken(shopping_lists, list_name):
+            print("Error: A shopping list with that name already exists.")
+        else:
+            return list_name
+
 #save and load
 
 def storage_menu(data):
