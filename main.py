@@ -409,9 +409,173 @@ def add_single_recipe_to_shopping_flow(data, recipe_to_add):
         else:
             print("Error: Select 1, 2, or 911 to return to main menu.")
 
-def create_shopping_menu
 
-def edit_shopping_menu
+def create_shopping_menu(data):
+    # creates a new shopping list with one or more shopping lists
+    recipes = data["recipes"]
+    if len(recipes) == 0:
+        print("Add a recipe first before creating a shopping list.")
+        return
+
+    show_recipes(recipes)
+    raw_numbers = get_non_empty_text("Recipe numbers separated by commas (e.g. 1,2) (911 = main menu): ")
+    if raw_numbers is None:
+        return
+    parts = raw_numbers.split(",")
+
+    selected_recipes = []
+    used_indices = []
+
+    for part in parts:
+        cleaned_part = part.strip()
+        if cleaned_part == BACK_TO_MAIN:
+            return
+        try:
+            num = int(cleaned_part)
+        except ValueError:
+            print("Error: Enter valid recipe numbers separated by commas.")
+            return
+
+        if num < 1 or num > len(recipes):
+            print("Error: Select numbers from the displayed recipe list.")
+            return
+
+        index = num - 1
+        if index in used_indices:
+            print("Error: Please select each recipe only once.")
+            return
+
+        used_indices.append(index)
+        original = recipes[index]
+        prompt_text = f"Portions for '{original['name']}' (default {original['portions']}) (911 = main menu): "
+        desired_portions = get_positive_int(prompt_text)
+        if desired_portions is None:
+            return
+        scaled = scale_recipe(original, desired_portions)
+        if scaled is not None:
+            selected_recipes.append(scaled)
+
+    # makes sure the name is unique
+    list_name = get_unique_shopping_list_name(data["shopping_lists"])
+    if list_name is None:
+        return
+    shopping_list = create_shopping_list(selected_recipes, list_name)
+
+    # ask if pantry stock should be deducted
+    proposed_pantry = data["pantry"]
+    deduct_choice = ask_yes_no("Deduct available pantry stock from this shopping list?")
+    if deduct_choice is None:
+        return
+    if deduct_choice == True:
+        # deduct_pantry returns two lists: remaining items to buy and updated pantry stock
+        remaining_items, proposed_pantry = deduct_pantry(shopping_list["items"], data["pantry"])
+        shopping_list["items"] = remaining_items
+
+    print(f"\n--- Preview: {shopping_list['name']} ---")
+    show_items(shopping_list["items"], "Nothing to buy (all covered by pantry).")
+
+    save_choice = ask_yes_no("Save this shopping list?")
+    if save_choice is None:
+        return
+    if save_choice == True:
+        data["pantry"] = proposed_pantry
+        data["shopping_lists"].append(shopping_list)
+        save_data(data)
+        print("Shopping list saved.")
+    else:
+        print("Shopping list cancelled.")
+
+
+def edit_shopping_menu(data):
+    # lets the user view, edit, or delete an existing shopping list
+    lists = data["shopping_lists"]
+    if len(lists) == 0:
+        print("No saved shopping lists.")
+        return
+
+    number = 1
+    for current_list in lists:
+        print(f"{number}. {current_list['name']}")
+        number = number + 1
+
+    list_index = choose_from_list(len(lists), "Shopping list number (911 = main menu): ")
+    if list_index is None:
+        return
+    selected_list = lists[list_index]
+
+    print(f"\n--- {selected_list['name']} ---")
+    show_items(selected_list["items"], "Nothing to buy.")
+    print("1. Add item   2. Remove item   3. Update quantity   4. Add recipe   5. Delete list   911. Main menu")
+    action = input("Choice: ").strip()
+
+    if action == BACK_TO_MAIN:
+        return
+    elif action == "1":
+    
+        new_item = prompt_for_ingredient_item()
+        if new_item is None:
+            return
+        add_shopping_item(selected_list, new_item["name"], new_item["quantity"], new_item["unit"])
+        save_data(data)
+        print("Item added and shopping list saved.")
+    elif action == "2":
+        # remove a chosen item from the list
+        if len(selected_list["items"]) == 0:
+            print("This list has no items to remove.")
+            return
+        item_index = choose_from_list(len(selected_list["items"]), "Item number to remove (911 = main menu): ")
+        if item_index is None:
+            return
+        remove_shopping_item(selected_list, item_index)
+        save_data(data)
+        print("Item removed and shopping list saved.")
+    elif action == "3":
+        # update the quantity of a chosen item
+        if len(selected_list["items"]) == 0:
+            print("This list has no items to update.")
+            return
+        item_index = choose_from_list(len(selected_list["items"]), "Item number to update (911 = main menu): ")
+        if item_index is None:
+            return
+        new_quantity = get_positive_int("New quantity (911 = main menu): ")
+        if new_quantity is None:
+            return
+        update_shopping_item(selected_list, item_index, new_quantity)
+        save_data(data)
+        print("Quantity updated and shopping list saved.")
+    elif action == "4":
+        recipe = choose_recipe(data["recipes"])
+        if recipe is None:
+            return
+
+        scale_choice = ask_yes_no("Do you want to scale this recipe before adding it to the shopping list?")
+        if scale_choice is None:
+            return
+        if scale_choice == True:
+            prompt_text = f"Portions for '{recipe['name']}' (default {recipe['portions']}) (911 = main menu): "
+            new_portions = get_positive_int(prompt_text)
+            if new_portions is None:
+                return
+            scaled = scale_recipe(recipe, new_portions)
+            if scaled is None:
+                return
+            recipe = scaled
+
+        add_recipe_to_shopping_list(selected_list, recipe)
+        save_data(data)
+        print(f"Added '{recipe['name']}' ({recipe['portions']} portions) to '{selected_list['name']}'.")
+    elif action == "5":
+        # ask for confirmation before deleting the whole shopping list
+        delete_choice = ask_yes_no(f"Delete '{selected_list['name']}'?")
+        if delete_choice is None:
+            return
+        if delete_choice == True:
+            delete_shopping_list(lists, list_index)
+            save_data(data)
+            print("Shopping list deleted.")
+    else:
+        print("Error: Invalid option.")
+
 
 
 #Kenan main 
