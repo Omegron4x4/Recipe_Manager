@@ -23,14 +23,14 @@ BACK_TO_MAIN = "911"
 
 #Karolina main
 def add_recipe_menu(data):
-    name = input("Recipe name: ").strip()
+    name = input("Recipe name (911 = main  menu): ").strip()
     if name == BACK_TO_MAIN:
         return
     if not name:
         print("Error: Recipe name cannot be empty.")
         return
         
-    portions = get_positive_int("Portions: ")
+    portions = get_positive_int("Portions (911 = main menu): ")
     if portions is None:
         return
         
@@ -40,31 +40,42 @@ def add_recipe_menu(data):
         print(ingredient)
         
     while True:
-        ingredient_name = input("Ingredient (911 = main menu): ").strip()
+        ingredient_name = input("Ingredient (Enter to finish, 911 = main menu): ").strip()
         if ingredient_name == BACK_TO_MAIN:
             return
+            
+        if ingredient_name == "":
+            if len(items) == 0:
+                print("Error: Add at least one ingredient.")
+                continue
+            break
+            
         ingredient_name = ingredient_name.capitalize()
-        if ingredient_name in INGREDIENTS:
-            break
-        print("Error: Choose an ingredient from the list.")
+        if ingredient_name not in INGREDIENTS:
+            print("Error: Choose an ingredient from the list.")
+            continue
         
-    while True:
-        unit = input("Unit (911 = main menu): ").strip().lower()
-        if unit == BACK_TO_MAIN:
+        while True:
+            unit = input("Unit (911 = main menu): ").strip().lower()
+            if unit == BACK_TO_MAIN:
+                return
+            if unit in UNITS:
+                break
+            print("Error: Choose a valid unit.")
+
+        quantity = get_positive_int("Quantity (911 = main menu): ")
+        if quantity is None:
             return
-        if unit in UNITS:
-            break
-        print("Error: Choose a valid unit.")
+    
+        items.append({
+            "name": ingredient_name,
+            "quantity": quantity,
+            "unit": unit
+        })
 
-    quantity = get_positive_int("Quantity (911 = main menu): ")
-    if quantity is None:
-        return
-
-    items.append({
-        "name": ingredient_name,
-        "quantity": quantity,
-        "unit": unit
-    })
+    add_recipe(data["recipes"], name, portions, items)
+    if save_data(data):
+        print("Recipe added and saved.")
 
 #Karolina main
 def get_positive_int(prompt):
