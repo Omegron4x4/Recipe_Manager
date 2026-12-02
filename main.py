@@ -6,6 +6,19 @@ from storage import empty_data, load_data, save_data
 from recipes import add_recipe
 from ingredients import INGREDIENTS, UNITS
 
+#Niels main
+from ingredients import is_valid_ingredient, is_valid_unit, make_item
+from pantry import deduct_pantry
+from shopping import (
+    add_recipe_to_shopping_list,
+    add_shopping_item,
+    create_shopping_list,
+    delete_shopping_list,
+    is_shopping_list_name_taken,
+    remove_shopping_item,
+    update_shopping_item
+)
+
 # Menu option constants
 ADD_RECIPE = "1"
 SEARCH_RECIPES = "2"
@@ -110,6 +123,104 @@ def choose_from_list(max_count, prompt):
             return number - 1
         print(f"Error: Choose a number from 1 to {max_count}.")
 
+#Niels Main
+def get_non_empty_text(prompt):
+    # keeps asking until the user enters text that is not empty
+    while True:
+        text = input(prompt).strip()
+        if text == BACK_TO_MAIN:
+            return None
+        if text != "":
+            return text
+        print("Error: Input cannot be empty.")
+
+
+def ask_yes_no(prompt):
+    # asks a yes/no question and returns True, False, or back to main menu if 911 
+    while True:
+        answer = input(prompt + " [y/n] (911 = main menu): ").strip().lower()
+        if answer == BACK_TO_MAIN:
+            return None
+        if answer == "y" or answer == "yes":
+            return True
+        elif answer == "n" or answer == "no" or answer == "":
+            return False
+        else:
+            print("Error: Please enter 'y' or 'n' (or 911 for main menu).")
+
+
+def format_item(item):
+    # converts a dictionary entry to a string
+    text = f"{item['name']}: {item['quantity']} {item['unit']}"
+    return text
+
+
+def show_items(items, empty_message="No items."):
+    # prints any list with numers
+    #checks if the list is empty to start with
+    if len(items) == 0:
+        print(empty_message)
+        return
+
+    number = 1
+    for item in items:
+        print(f"{number}. {format_item(item)}")
+        number = number + 1
+    #loops through the list, printing each item 
+
+
+def choose_recipe(recipes):
+    # shows all recipes and returns the one the user picks
+    if len(recipes) == 0:
+        print("No saved recipes available.")
+        return None
+
+    show_recipes(recipes)
+    index = choose_from_list(len(recipes), "Recipe number (911 = main menu): ")
+
+    # stop and go back to main menu if the user typed 911
+    if index is None:
+        return None
+
+    selected_recipe = recipes[index]
+    return selected_recipe
+
+
+def prompt_for_ingredient_item():
+    # asks the user for a valid ingredient, unit, and quantity
+    print("Available ingredients:")
+    for ingredient in INGREDIENTS:
+        print(ingredient)
+
+    # 1. ask for a valid ingredient name
+    while True:
+        name = input("Ingredient name (911 = main menu): ").strip()
+        if name == BACK_TO_MAIN:
+            return None
+        name = name.capitalize()
+        if is_valid_ingredient(name):
+            break
+        else:
+            print("Error: Unknown ingredient. Choose from the predefined list.")
+
+    # 2. ask for a valid unit
+    while True:
+        unit = input("Unit (g/ml) (911 = main menu): ").strip().lower()
+        if unit == BACK_TO_MAIN:
+            return None
+        if is_valid_unit(unit):
+            break
+        else:
+            print("Error: Invalid unit. Use g or ml.")
+
+    # 3. ask for a positive whole number quantity
+    quantity = get_positive_int("Quantity (911 = main menu): ")
+    if quantity is None:
+        return None
+
+    item = make_item(name, quantity, unit)
+    return item
+
 #sebastian main
 def show_details(recipe, pantry):
     # Display ingredients, pantry availability, dietary status, and calories (US4, US10, US12)
@@ -202,3 +313,32 @@ def scale_recipe_menu(data):
 
 
 #sebastian main US story 11 teamwork
+
+
+#save and load
+
+def storage_menu(data):
+    # lets the user manually save or reload application data
+    print("1. Save data   2. Load data   911. Main menu")
+    action = input("Choice: ").strip()
+
+    if action == BACK_TO_MAIN:
+        return
+    elif action == "1":
+        saved = save_data(data)
+        if saved == True:
+            print("Data saved successfully.")
+    elif action == "2":
+        load_choice = ask_yes_no("Load saved data and replace current session?")
+        if load_choice is None:
+            return
+        if load_choice == True:
+            loaded = load_data()
+            if loaded is not None:
+                # update the existing data dictionary so the whole program gets the loaded lists
+                data["recipes"] = loaded["recipes"]
+                data["pantry"] = loaded["pantry"]
+                data["shopping_lists"] = loaded["shopping_lists"]
+                print("Data loaded successfully.")
+    else:
+        print("Error: Select a valid option.")
