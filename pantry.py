@@ -1,12 +1,13 @@
 # pantry.py
-# Responsible: Kenan (US7, US13, US14)
+# Kenan (US7, US13, US14)
 
-
-from ingredients import combine_items, make_item
+from ingredients import INGREDIENTS, combine_items, make_item
 from recipe_details import scale_recipe
 
 
 def add_pantry_item(pantry, name, quantity, unit):
+    # Add a positive quantity of an ingredient to the pantry and merge duplicates
+    # Rebuilds the pantry list in place after combining matching items
     if quantity <= 0:
         return False
 
@@ -22,6 +23,8 @@ def add_pantry_item(pantry, name, quantity, unit):
 
 
 def remove_pantry_item(pantry, name, quantity, unit):
+    # Remove a quantity from a matching pantry item if enough stock is available
+    # Returns False if the item does not exist or quantity exceeds available stock
     if quantity <= 0:
         return False
 
@@ -33,8 +36,9 @@ def remove_pantry_item(pantry, name, quantity, unit):
             if quantity > item["quantity"]:
                 return False
 
-            item["quantity"] = int(round(item["quantity"] - quantity))
-            if item["quantity"] == 0:
+            item["quantity"] = item["quantity"] - quantity
+            # Remove the item from the pantry once stock reaches zero
+            if item["quantity"] <= 0:
                 pantry.remove(item)
             return True
 
@@ -42,13 +46,15 @@ def remove_pantry_item(pantry, name, quantity, unit):
 
 
 def deduct_pantry(shopping_items, pantry):
-    # Create an independent copy of pantry items so we do not mutate the original pantry
+    # Subtract matching pantry stock from shopping items and return (to_buy, updated_pantry)
+    # Works on a copied pantry list so callers decide whether to keep the deduction
+    # Copy pantry items first so the original pantry list is not changed unexpectedly
     updated_pantry = []
     for p_item in pantry:
         copied_p = {
             "name": p_item["name"],
             "quantity": p_item["quantity"],
-            "unit": p_item["unit"]
+            "unit": p_item["unit"],
         }
         updated_pantry.append(copied_p)
 
@@ -61,21 +67,21 @@ def deduct_pantry(shopping_items, pantry):
         for p_item in updated_pantry:
             if p_item["name"] == s_item["name"] and p_item["unit"] == s_item["unit"]:
                 if p_item["quantity"] >= needed:
-                    p_item["quantity"] = int(round(p_item["quantity"] - needed))
+                    p_item["quantity"] = p_item["quantity"] - needed
                     needed = 0
                 else:
-                    needed = int(round(needed - p_item["quantity"]))
+                    needed = needed - p_item["quantity"]
                     p_item["quantity"] = 0
 
         if needed > 0:
             buy_entry = {
                 "name": s_item["name"],
                 "quantity": needed,
-                "unit": s_item["unit"]
+                "unit": s_item["unit"],
             }
             to_buy.append(buy_entry)
 
-    # Keep only pantry items that still have quantity > 0
+    # Keep only pantry items that still have stock remaining
     final_pantry = []
     for p_item in updated_pantry:
         if p_item["quantity"] > 0:
@@ -85,31 +91,21 @@ def deduct_pantry(shopping_items, pantry):
 
 
 def find_cookable_recipes(recipes, pantry, desired_portions):
+    # Return scaled recipes that can be fully cooked with current pantry stock
+    # Uses deduct_pantry to check if zero ingredients are missing
     cookable = []
 
     for recipe in recipes:
         scaled = scale_recipe(recipe, desired_portions)
-        missing_items, _ = deduct_pantry(scaled["ingredients"], pantry)
+        # Skip if scaling failed (for example, invalid portions)
+        if scaled is None:
+            continue
+
+        missing_items, remaining_pantry = deduct_pantry(scaled["ingredients"], pantry)
         if len(missing_items) == 0 and len(scaled["ingredients"]) > 0:
             cookable.append(scaled)
 
     return cookable
-
-
-if __name__ == "__main__":
-    test_pantry = []
-    add_pantry_item(test_pantry, "Tomato", 300, "g")
-    add_pantry_item(test_pantry, "Butter", 50, "g")
-    sample_recipes = [{
-        "name": "Tomato Soup",
-        "portions": 2,
-        "ingredients": [
-            {"name": "Tomato", "quantity": 200, "unit": "g"},
-            {"name": "Butter", "quantity": 20, "unit": "g"}
-        ]
-    }]
-    print("Cookable for 3 portions:", find_cookable_recipes(sample_recipes, test_pantry, 3))
-    print("Cookable for 4 portions:", find_cookable_recipes(sample_recipes, test_pantry, 4))
 
 #added by Niels - get_default_pantry - naming for the storage file
 
