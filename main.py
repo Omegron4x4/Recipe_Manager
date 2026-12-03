@@ -3,7 +3,7 @@ from recipe_details import classify_recipe, get_recipe_details, scale_recipe
 from storage import empty_data, load_data, save_data
 
 #Karolina main
-from recipes import add_recipe
+from recipes import add_recipe, search recipes
 from ingredients import INGREDIENTS, UNITS
 
 #Niels main
@@ -224,6 +224,14 @@ def prompt_for_ingredient_item():
 
     item = make_item(name, quantity, unit)
     return item
+
+#Karolina main
+def search_recipes_menu(data):
+    query = get_non_empty_text("Search text (911 = main menu): ")
+    if query is None:
+        return
+    matches = search_recipes(data["recipes"], query)
+    show_recipes(matches, "No matching recipes.")
 
 #sebastian main
 def show_details(recipe, pantry):
