@@ -17,7 +17,7 @@ def get_recipe_details(recipe, pantry):
         # Check if the same ingredient and unit exist in the pantry
         for pantry_item in pantry:
             if pantry_item["name"] == item["name"] and pantry_item["unit"] == item["unit"]:
-                available_qty = pantry_item["quantity"]
+                available_qty += pantry_item["quantity"]
 
         detail_entry = {
             "name": item["name"],

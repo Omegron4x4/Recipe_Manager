@@ -330,11 +330,6 @@ def scale_recipe_menu(data):
     if add_choice:
         add_single_recipe_to_shopping_flow(data, scaled)
 
-
-
-#sebastian main US story 11 teamwork
-
-
 # NIELS: Shopping list menus & flows (US6, US8, US9)
 
 def get_unique_shopping_list_name(shopping_lists):
