@@ -3,7 +3,7 @@ from recipe_details import classify_recipe, get_recipe_details, scale_recipe
 from storage import empty_data, load_data, save_data
 
 #Karolina main
-from recipes import add_recipe, search recipes
+from recipes import add_recipe, search_recipes
 from ingredients import INGREDIENTS, UNITS
 
 #Niels main
