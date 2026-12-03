@@ -116,9 +116,9 @@ As a user, I want to enter a target number of portions so that all ingredient qu
 
 **Acceptance criteria:**
 
-- Using `new_quantity = old_quantity * (new_portions / old_portions)` without automatic unit conversion (e.g., 2 portions with 300 g Tomato scaled to 3 portions gives 450 g Tomato).
-- All scaled quantities are rounded consistently to whole numbers (`int(round(value))`) without mutating the saved recipe (items that round to `0` are omitted).
-- Given `0`, a negative number (`-2`), a decimal (`1.5`), or non-numeric text (`"abc"`), an error message is shown and the user is re-prompted without a traceback.
+- Using `new_quantity = int(round(old_quantity * (new_portions / old_portions)))` without automatic unit conversion (e.g., 2 portions with 500 g Potato scaled to 3 portions gives 750 g Potato).
+- Scaled quantities are rounded to whole numbers without mutating the original recipe (items that round to `0` are omitted).
+- Given `0`, a negative number, a decimal, or non-numeric text, an error message is shown and the user is re-prompted without a traceback.
 
 ### US6 — Create Shopping List
 
@@ -192,9 +192,10 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 
 **Acceptance criteria:**
 
-- Saving writes all recipes, shopping lists, and pantry items to disk and displays a confirmation message.
-- Loading a valid data file restores recipes, shopping lists, and pantry items completely.
-- Missing or corrupted/malformed files display a clear error message, keep existing inmemory data intact, and never raise a Python traceback.
+- Saving writes recipes, shopping lists, and pantry items to disk (`data.dat`) and displays a confirmation message.
+- Loading a valid data file restores recipes, shopping lists, and pantry items; if no file exists yet, starter data is initialized.
+- Missing, unreadable, or malformed/corrupted files display an error message without raising an unhandled Python traceback.
+
 
 ### US12 — Determine Vegetarian or Vegan Status
 
@@ -207,6 +208,8 @@ As a user, I want to see whether a recipe is Vegan, Vegetarian, or Neither based
 
 - All `vegan = True` → `"Vegan"`; all `vegetarian = True` with at least one `vegan = False` → `"Vegetarian"`; any ingredient with `vegetarian = False` → `"Neither vegetarian nor vegan"`.
 - Any ingredient missing from the predefined dataset returns `"Unknown (missing dietary data for <name>)"` without crashing.
+```[cite: 2, 5, 6, 9, 11, 12]
+
 
 
 ### US13 — Manage Pantry
