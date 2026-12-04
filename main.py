@@ -309,6 +309,7 @@ def view_details_menu(data):
 #sebastian main
 def scale_recipe_menu(data):
     # Scale a chosen recipe to a new portion count and ask to add to a shopping list (US5)
+    print("\nWhich recipe do you want to scale?")
     recipe = choose_recipe(data["recipes"])
     if recipe is None:
         return
