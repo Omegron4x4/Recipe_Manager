@@ -132,12 +132,12 @@ def combine_items(ingredient_list):
 # new entry - "Alias versus Copy", new entry adds a new dictionary in a new place and appends it to the combined list, 
 # instead of appending directly which would also overwrite the the amunts in the original recipe
 # alias happens when two different variable names (or two different lists) point to the exact same object in your computer's memory
-             new_entry = {
+            new_entry = {
                 "name": cleaned_name,
                 "quantity": item["quantity"],
                 "unit": cleaned_unit,
             }
-        combined_list.append(new_entry)
+            combined_list.append(new_entry)
         
     return combined_list
 #the combined list is now being cycled through again untill all ingredients have been added to "combined list"
