@@ -9,7 +9,7 @@ from ingredients import INGREDIENTS, UNITS
 #Niels main
 from ingredients import is_valid_ingredient, is_valid_unit, make_item
 from pantry import deduct_pantry
-from Shopping import (
+from shopping import (
     add_recipe_to_shopping_list,
     add_shopping_item,
     create_shopping_list,
