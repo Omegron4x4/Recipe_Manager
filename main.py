@@ -590,7 +590,12 @@ def pantry_menu(data):
     print("\n--- Current Pantry Stock ---")
     show_items(pantry, "The pantry is empty.")
     print("1. Add stock   2. Remove stock   911. Main menu")
-    action = input("Choice: ").strip()
+        while True:
+        action = input("Choice: ").strip()
+        if action in ("1", "2", BACK_TO_MAIN):
+            break
+        else:
+            print("Error: Select a valid option.")
 
     if action == BACK_TO_MAIN:
         return
