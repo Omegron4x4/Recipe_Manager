@@ -59,7 +59,7 @@ def load_data(filename=DEFAULT_DATA_FILE):
     except OSError:
         print(f"Error: Could not load data from '{filename}'.")
         return None
-    except EOFError:
+    except (EOFError, pickle.UnpicklingError, ValueError):
         print(f"Error: Data file '{filename}' is empty or corrupted.")
         return None
 
