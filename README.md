@@ -68,6 +68,7 @@ As a user, I want to add a recipe with its name, predefined ingredients, positiv
 - Given an ingredient not in the predefined dataset, when entered, a warning message is displayed and the user is re-prompted without crashing.
 - After saving, the recipe is listed under "View recipes" with its name and portion yield.
 - Given an empty name, portion yield ≤ 0, non-integer yield, or quantity ≤ 0, an error message is shown and no invalid recipe is saved.
+- Only whole numbers are accepted, decimals trigger an error message.
 
 ### US2 — View Recipes
 
