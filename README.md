@@ -199,18 +199,19 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 
 
 ### US12 — Determine Vegetarian or Vegan Status
-
 **Responsible:** Sebastian
 
-**User story:**  
-As a user, I want to see whether a recipe is Vegan, Vegetarian, or Neither based on the predefined ingredient dataset, so that I can filter dishes according to dietary restrictions.
+**User story:**
+As a user, I want to see a recipe's dietary classification (`Vegan`, `Vegetarian`, or `Neither vegetarian nor vegan`) when viewing or scaling a recipe based on the predefined ingredient dataset, so that I can check whether a dish fits dietary restrictions.
 
 **Acceptance criteria:**
-
-- All `vegan = True` → `"Vegan"`; all `vegetarian = True` with at least one `vegan = False` → `"Vegetarian"`; any ingredient with `vegetarian = False` → `"Neither vegetarian nor vegan"`.
-- Any ingredient missing from the predefined dataset returns `"Unknown (missing dietary data for <name>)"` without crashing.
-```[cite: 2, 5, 6, 9, 11, 12]
-
+- **Dietary classification logic (`classify_recipe` in `recipe_details.py`):**
+  - If all ingredients have `"vegan": True` → returns `"Vegan"`.
+  - If all ingredients have `"vegetarian": True` and at least one has `"vegan": False` → returns `"Vegetarian"`.
+  - If any ingredient has `"vegetarian": False` → returns `"Neither vegetarian nor vegan"`.
+  - If any ingredient is missing from `INGREDIENTS` → returns `"Unknown (missing dietary data for <name>)"` without crashing.
+- **User interface display (`show_details` in `main.py`):**
+  - When viewing a recipe's details (Option `3`) or scaling a recipe (Option `4`), the dietary status is displayed directly below the ingredient list as `Diet: <status>`.
 
 
 ### US13 — Manage Pantry
