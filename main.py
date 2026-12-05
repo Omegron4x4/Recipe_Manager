@@ -73,6 +73,7 @@ def add_recipe_menu(data):
             continue
         
         while True:
+            unit = input(f"Unit ({'/'.join(UNITS)}, 911 = main menu): ").strip().lower()
             unit = input("Unit (911 = main menu): ").strip().lower()
             if unit == BACK_TO_MAIN:
                 return
