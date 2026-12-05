@@ -43,7 +43,7 @@ INGREDIENTS = {
     "Green beans": {"kcal_per_100_g": 31, "vegan": True, "vegetarian": True},
     "Gruyere": {"kcal_per_100_g": 413, "vegan": False, "vegetarian": True},
     "Ham": {"kcal_per_100_g": 145, "vegan": False, "vegetarian": False},
-    "Hazelnuts": {"kcal_per_100_g": 628, "vegan": True, "vegetarian": True},
+    "Hazelnut": {"kcal_per_100_g": 628, "vegan": True, "vegetarian": True},
     "Honey": {"kcal_per_100_g": 304, "vegan": False, "vegetarian": True},
     "Leek": {"kcal_per_100_g": 61, "vegan": True, "vegetarian": True},
     "Lemon": {"kcal_per_100_g": 29, "vegan": True, "vegetarian": True},
