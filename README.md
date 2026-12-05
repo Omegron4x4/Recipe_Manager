@@ -100,14 +100,13 @@ As a user, I want to search for saved recipes by full or partial name regardless
 **Responsible:** Sebastian
 
 **User story:**  
-As a user, I want to view a recipe's ingredients, quantities, units, portion yield, and available pantry quantities, so that I know which items are already at home and how much is in stock.
+As a user, I want to view a recipe's ingredients, quantities, units, portion yield, available pantry quantities, and dietary status, so that I know which items are already at home, how much is in stock, and whether the dish fits dietary needs.
 
 **Acceptance criteria:**
 
-- Given a valid recipe selection, when details are viewed, the output shows the recipe name, portion yield, and each merged ingredient with its required quantity and unit.
-- Comparing each ingredient (matching name and unit) against pantry stock displays the available pantry quantity alongside each item (`In pantry: <available> <unit>`), defaulting to `0` if not in stock, and handles invalid selections or empty lists without a traceback.
+- Given a valid recipe selection, when details are viewed (`show_details` / `get_recipe_details`), the output shows the recipe name, portion yield, and each merged ingredient (`combine_items`) with its required quantity and unit.
+- Comparing each merged ingredient (matching `name` and `unit`) against pantry stock sums matching pantry quantities (`+=`), displays `In pantry: <available> <unit>` alongside each item, defaults to `0` when not in stock, and displays `Diet: <status>` below the items without crashing on invalid selections or empty lists.
 
-  
 ### US5 — Scale Recipe
 
 **Responsible:** Sebastian
@@ -118,8 +117,9 @@ As a user, I want to enter a target number of portions so that all ingredient qu
 **Acceptance criteria:**
 
 - Using `new_quantity = int(round(old_quantity * (new_portions / old_portions)))` without automatic unit conversion (e.g., 2 portions with 500 g Potato scaled to 3 portions gives 750 g Potato).
-- Scaled quantities are rounded to whole numbers without mutating the original recipe (items that round to `0` are omitted).
+- Scaled quantities are rounded to whole numbers and returned in a new recipe dictionary without mutating the original recipe (items that round to `0` are omitted).
 - Given `0`, a negative number, a decimal, or non-numeric text, an error message is shown and the user is re-prompted without a traceback.
+
 
 ### US6 — Create Shopping List
 
@@ -193,18 +193,19 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 
 **Acceptance criteria:**
 
-- Saving writes recipes, shopping lists, and pantry items to disk (`data.dat`) and displays a confirmation message.
-- Loading a valid data file restores recipes, shopping lists, and pantry items; if no file exists yet, starter data is initialized.
+- Saving (`save_data`) writes `recipes`, `pantry`, and `shopping_lists` to disk (`data.dat` via `pickle`) and displays a confirmation message.
+- Loading (`load_data`) restores saved data when a valid file exists, initializes starter data (`empty_data()`) when no save file exists yet, and updates session data in place when loaded from the menu (`storage_menu`).
 - Missing, unreadable, or malformed/corrupted files display an error message without raising an unhandled Python traceback.
 
-
 ### US12 — Determine Vegetarian or Vegan Status
+
 **Responsible:** Sebastian
 
-**User story:**
+**User story:**  
 As a user, I want to see a recipe's dietary classification (`Vegan`, `Vegetarian`, or `Neither vegetarian nor vegan`) when viewing or scaling a recipe based on the predefined ingredient dataset, so that I can check whether a dish fits dietary restrictions.
 
 **Acceptance criteria:**
+
 - **Dietary classification logic (`classify_recipe` in `recipe_details.py`):**
   - If all ingredients have `"vegan": True` → returns `"Vegan"`.
   - If all ingredients have `"vegetarian": True` and at least one has `"vegan": False` → returns `"Vegetarian"`.
@@ -212,7 +213,6 @@ As a user, I want to see a recipe's dietary classification (`Vegan`, `Vegetarian
   - If any ingredient is missing from `INGREDIENTS` → returns `"Unknown (missing dietary data for <name>)"` without crashing.
 - **User interface display (`show_details` in `main.py`):**
   - When viewing a recipe's details (Option `3`) or scaling a recipe (Option `4`), the dietary status is displayed directly below the ingredient list as `Diet: <status>`.
-
 
 ### US13 — Manage Pantry
 
