@@ -7,13 +7,13 @@ A Python console application to store recipes, scale portions, create shopping l
 - [Project Overview](#project-overview)
 - [Problem and Motivation](#problem-and-motivation)
 - [User Role](#user-role)
-- [Console Interaction](#console-interaction)
+- [Console Interaction](#user-role)
 - [Features](#features)
 - [User Stories and Acceptance Criteria](#user-stories-and-acceptance-criteria)
 - [Ingredient Dataset](#ingredient-dataset)
 - [Unit and Scaling Rules](#unit-and-scaling-rules)
 - [Responsibilities](#responsibilities)
-- [Project Requirements Verification (Console Input, Data Validation, File Processing)](#Project-Requirements-Verification)
+- [Project Requirements Verification (Console Input, Data Validation, File Processing)](#project-requirements-verification)
 
 ## Project Overview
 
@@ -29,7 +29,8 @@ Scenario: Before cooking or grocery shopping, a user launches the console applic
 
 User Role: Home Cook (User) — Manages personal recipes, scales serving sizes, maintains pantry inventory, builds and edits shopping lists, and checks nutritional/dietary details.
 
-Console Interaction: Users interact via numbered menu options (1–9). Surrounding whitespace is trimmed and text commands are handled case-insensitively. Invalid menu entries display a clear warning message and re-prompt without terminating the program.
+Console Interaction: Users interact via numbered menu options (`0–9`, i.e., `1–9` and `0` to exit). Surrounding whitespace is trimmed and text commands are handled case-insensitively. Invalid menu entries display a clear warning message and re-prompt without terminating the program.
+
 1. Add recipe
 2. Search recipes
 3. View recipe details
@@ -48,10 +49,11 @@ Console Interaction: Users interact via numbered menu options (1–9). Surroundi
 | Recipes | Add recipes using predefined ingredients, list saved recipes, search case-insensitively, view details with pantry comparison, and scale portions proportionally. |
 | Shopping lists | Create uniquely named lists across multiple recipes, merge identical ingredients sharing the same unit, deduct pantry stock, and add/update/remove items. |
 | Pantry | Track home ingredient stock, add/remove quantities with validation, and filter recipes cookable solely from current pantry inventory. |
-| Cooking |Identify recipes whose full ingredient requirements (name, unit, and quantity) are met by current pantry stock. |
+| Cooking | Identify recipes whose full ingredient requirements (name, unit, and quantity) are met by current pantry stock. |
 | Nutrition | Calculate total and per-portion kcal from the predefined ingredient dataset with warnings for unknown ingredients or non-gram units. |
 | Dietary information | Classify recipes as Vegan, Vegetarian, or Neither based on the predefined dataset. |
-| Data storage | Save and load shopping lists, and pantry data across sessions |
+| Data storage | Save and load recipes, shopping lists, and pantry data across sessions. |
+
 
 ## User Stories and Acceptance Criteria
 
@@ -193,9 +195,9 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 
 **Acceptance criteria:**
 
-- Saving (`save_data`) writes `recipes`, `pantry`, and `shopping_lists` to disk (`data.dat` via `pickle`) and displays a confirmation message.
-- Loading (`load_data`) restores saved data when a valid file exists, initializes starter data (`empty_data()`) when no save file exists yet, and updates session data in place when loaded from the menu (`storage_menu`).
-- Missing, unreadable, or malformed/corrupted files display an error message without raising an unhandled Python traceback.
+- Saving (`save_data`) writes `recipes`, `pantry`, and `shopping_lists` to disk (`data.dat` via `pickle`), returns `True` on success, and displays an error message without crashing if saving fails.
+- Loading (`load_data`) restores saved data when a valid `data.dat` file containing the required sections exists, initializes and saves starter data (`empty_data()`) when no file exists yet (`FileNotFoundError`), and updates session data in place when loaded from the menu (`storage_menu`).
+- Missing, unreadable, non-dictionary, or malformed/corrupted files display an error message without raising an unhandled Python traceback.
 
 ### US12 — Determine Vegetarian or Vegan Status
 
@@ -252,8 +254,7 @@ As a user, I want to find recipes I can cook using my pantry stock so that I can
 
 ### Units
 
-- Units are never converted automatically (e.g., g stays g,); merging, comparison, and deduction require matching ingredient name and unit.
-- Entries with different units (such as g and kg) stay separate and are never summed across incompatible units.
+- Units are never converted automatically (e.g., `g` stays `g`, `ml` stays `ml`); merging, comparison, and deduction require matching ingredient name and unit.
 
 ### Scaling Formula
 ```python
@@ -269,3 +270,10 @@ Scaling Formula: new_quantity = int(round(old_quantity * (new_portions / old_por
 | Niels | US6, US8, US9 | Shopping list creation, combining ingredients, and editing |
 | Kenan | US7, US10, US13, US14 | Pantry management, pantry deductions, calories, and available recipes |
 | All team members | US11 | Saving and loading data |
+
+
+## Project Requirements Verification
+
+- **Console Input:** The application runs as an interactive menu-driven console program (`0–9`) where users browse, search, scale, and inspect recipes, manage pantry stock, build/edit shopping lists, and save or load session data.
+- **Data Validation:** User inputs are validated before processing—rejecting invalid menu choices, empty names, non-positive or non-integer portion/quantity values where required, and unknown ingredients—with clear error/warning messages and no unhandled tracebacks.
+- **File Processing:** Application data (`recipes`, `pantry`, and `shopping_lists`) is persisted to and loaded from disk (`data.dat`), initializing default/empty data when no file exists yet and handling missing or corrupted files safely without crashing.
