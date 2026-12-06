@@ -14,6 +14,7 @@ A Python console application to store recipes, scale portions, create shopping l
 - [Unit and Scaling Rules](#unit-and-scaling-rules)
 - [Responsibilities](#responsibilities)
 - [Project Requirements Verification (Console Input, Data Validation, File Processing)](#project-requirements-verification)
+- [Note on AI Assistance](#-note-on-ai-assistance)
 
 ## Project Overview
 
@@ -195,9 +196,9 @@ As a user, I want all recipes, shopping lists, and pantry inventory to be persis
 
 **Acceptance criteria:**
 
-- Saving (`save_data`) writes `recipes`, `pantry`, and `shopping_lists` to disk (`data.dat` via `pickle`), returns `True` on success, and displays an error message without crashing if saving fails.
-- Loading (`load_data`) restores saved data when a valid `data.dat` file containing the required sections exists, initializes and saves starter data (`empty_data()`) when no file exists yet (`FileNotFoundError`), and updates session data in place when loaded from the menu (`storage_menu`).
-- Missing, unreadable, non-dictionary, or malformed/corrupted files display an error message without raising an unhandled Python traceback.
+- Saving (`save_data`) writes recipes, pantry items, and shopping lists to `data.dat` using `pickle`, returns `True` on success, and displays an error message without crashing if saving fails.
+- Loading (`load_data`) restores valid saved data. If no data file exists, starter data is initialized and saved. Loading through `storage_menu` updates the current session data in place.
+- Unreadable, empty, corrupted, or structurally invalid data files display an error message without an unhandled Python traceback. The saved data is validated, including required sections, data types, recipe structures, ingredient quantities, units, and shopping list structures. Invalid data is rejected without replacing the current session data.
 
 ### US12 — Determine Vegetarian or Vegan Status
 
@@ -277,3 +278,19 @@ Scaling Formula: new_quantity = int(round(old_quantity * (new_portions / old_por
 - **Console Input:** The application runs as an interactive menu-driven console program (`0–9`) where users browse, search, scale, and inspect recipes, manage pantry stock, build/edit shopping lists, and save or load session data.
 - **Data Validation:** User inputs are validated before processing—rejecting invalid menu choices, empty names, non-positive or non-integer portion/quantity values where required, and unknown ingredients—with clear error/warning messages and no unhandled tracebacks.
 - **File Processing:** Application data (`recipes`, `pantry`, and `shopping_lists`) is persisted to and loaded from disk (`data.dat`), initializing default/empty data when no file exists yet and handling missing or corrupted files safely without crashing.
+
+## 🤖 Note on AI Assistance
+
+AI tools, including ChatGPT, were used during this project
+as learning and support tools, specifically for:
+
+- Brainstorming ideas and exploring possible solutions.
+- Suggesting code implementations and error-handling approaches.
+- Supporting debugging and testing.
+- Explaining programming concepts and code functionality.
+- Drafting and refining documentation, including the README.md.
+
+The team members remain responsible for the implementation,
+review, testing, and understanding of their respective
+contributions. AI-generated suggestions were critically
+evaluated and adapted to the project's requirements.

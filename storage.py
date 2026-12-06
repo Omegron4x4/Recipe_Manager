@@ -33,6 +33,56 @@ def save_data(data, filename=DEFAULT_DATA_FILE):
         print(f"Error: Could not save data to '{filename}'.")
         return False
 
+#Validate ingredient and pantry items
+def valid_items(items):
+    if type(items) != list:
+        return False
+
+    for item in items:
+        if type(item) != dict:
+            return False
+        if type(item.get("name")) != str or not item["name"].strip():
+            return False
+        if type(item.get("quantity")) != int or item["quantity"] <= 0:
+            return False
+        if item.get("unit") not in ("g", "ml"):
+            return False
+
+    return True
+
+
+#Validate the complete saved data structure
+def valid_data(data):
+    if type(data) != dict:
+        return False
+
+    for key in ("recipes", "pantry", "shopping_lists"):
+        if type(data.get(key)) != list:
+            return False
+
+    if not valid_items(data["pantry"]):
+        return False
+
+    for recipe in data["recipes"]:
+        if type(recipe) != dict:
+            return False
+        if type(recipe.get("name")) != str or not recipe["name"].strip():
+            return False
+        if type(recipe.get("portions")) != int or recipe["portions"] <= 0:
+            return False
+        if not valid_items(recipe.get("ingredients")) or not recipe["ingredients"]:
+            return False
+
+    for shopping_list in data["shopping_lists"]:
+        if type(shopping_list) != dict:
+            return False
+        if type(shopping_list.get("name")) != str or not shopping_list["name"].strip():
+            return False
+        if not valid_items(shopping_list.get("items")):
+            return False
+
+    return True
+
 
 def load_data(filename=DEFAULT_DATA_FILE):
     # Load app data file using pickle, or return None if corrupted
@@ -42,12 +92,12 @@ def load_data(filename=DEFAULT_DATA_FILE):
         with open(filename, "rb") as file:
             loaded = pickle.load(file)
 
-        # checks that the file has the keys recipes, pantry and shopping_lists
-        if type(loaded) != dict or "recipes" not in loaded or "pantry" not in loaded or "shopping_lists" not in loaded:
-            print(f"Error: Data file '{filename}' is missing required sections.")
+        #Validate the complete loaded data structure
+        if not valid_data(loaded):
+            print(f"Error: Data file '{filename}' contains invalid or corrupted data.")
             return None
 
-        # runs if the check is passed
+        # Return data only if validation is successful
         return loaded
     
 #exception handlers:
@@ -59,7 +109,7 @@ def load_data(filename=DEFAULT_DATA_FILE):
     except OSError:
         print(f"Error: Could not load data from '{filename}'.")
         return None
-    except (EOFError, pickle.UnpicklingError, ValueError):
+    except (EOFError, pickle.UnpicklingError, ValueError, ImportError, AttributeError):
         print(f"Error: Data file '{filename}' is empty or corrupted.")
         return None
 
