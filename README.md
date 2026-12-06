@@ -252,7 +252,7 @@ As a user, I want to find recipes I can cook using my pantry stock so that I can
 
 ### Units
 
-- Units are never converted automatically (e.g., g stays g, kg stays kg); merging, comparison, and deduction require matching ingredient name and unit.
+- Units are never converted automatically (e.g., g stays g,); merging, comparison, and deduction require matching ingredient name and unit.
 - Entries with different units (such as g and kg) stay separate and are never summed across incompatible units.
 
 ### Scaling Formula
