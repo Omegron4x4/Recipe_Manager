@@ -40,7 +40,7 @@ BACK_TO_MAIN = "911"
 
 #Karolina main
 def add_recipe_menu(data):
-    name = input("Recipe name (911 = main  menu): ").strip()
+    name = input("Recipe name (911 = main menu): ").strip()
     if name == BACK_TO_MAIN:
         return
     if not name:
