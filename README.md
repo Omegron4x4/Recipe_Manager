@@ -7,7 +7,7 @@ A Python console application to store recipes, scale portions, create shopping l
 - [Project Overview](#project-overview)
 - [Problem and Motivation](#problem-and-motivation)
 - [User Role](#user-role)
-- [Console Interaction](#console-interaction)
+- [Console Interaction](#user-role)
 - [Features](#features)
 - [User Stories and Acceptance Criteria](#user-stories-and-acceptance-criteria)
 - [Ingredient Dataset](#ingredient-dataset)
