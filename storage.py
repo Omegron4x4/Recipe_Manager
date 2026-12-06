@@ -43,7 +43,7 @@ def load_data(filename=DEFAULT_DATA_FILE):
             loaded = pickle.load(file)
 
         # checks that the file has the keys recipes, pantry and shopping_lists
-        if "recipes" not in loaded or "pantry" not in loaded or "shopping_lists" not in loaded:
+        if type(loaded) != dict or "recipes" not in loaded or "pantry" not in loaded or "shopping_lists" not in loaded:
             print(f"Error: Data file '{filename}' is missing required sections.")
             return None
 
